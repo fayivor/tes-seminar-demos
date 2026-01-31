@@ -1,0 +1,10 @@
+version: "3.8"
+
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8003:8003"
+    environment:
+      - FLASK_ENV=development
+    restart: unless-stopped

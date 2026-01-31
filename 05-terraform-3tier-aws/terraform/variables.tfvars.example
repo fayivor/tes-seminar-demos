@@ -1,0 +1,13 @@
+# Copy this file to terraform.tfvars and fill in your values
+# cp variables.tfvars.example terraform.tfvars
+
+aws_region        = "us-east-1"
+project_name      = "tes-3tier"
+environment       = "dev"
+vpc_cidr          = "10.0.0.0/16"
+instance_type     = "t3.micro"
+db_instance_class = "db.t3.micro"
+db_username       = "dbadmin"
+db_password       = "CHANGE_ME_to_a_strong_password"
+min_capacity      = 2
+max_capacity      = 4

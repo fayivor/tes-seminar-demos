@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Advisor - TES Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-gradient-to-r from-blue-700 to-blue-900 text-white py-6">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-3xl font-bold">🤖 AI Career Advisor</h1>
+            <p class="text-blue-200 mt-1">Get personalized Cloud, DevOps & AI career guidance powered by GenAI</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Tell us about yourself</h2>
+            <form id="advisorForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Your Background</label>
+                    <textarea id="background" rows="4" class="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="E.g., I have 2 years as a help desk technician, know basic Linux, and have been studying Python..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Experience Level</label>
+                    <select id="experience" class="w-full border rounded-lg px-4 py-3 bg-white">
+                        <option value="Beginner">Beginner (0-1 years)</option>
+                        <option value="Intermediate">Intermediate (1-3 years)</option>
+                        <option value="Advanced">Advanced (3+ years)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Areas of Interest</label>
+                    <div class="flex flex-wrap gap-3">
+                        <label class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50">
+                            <input type="checkbox" value="Cloud Computing" class="interest rounded"> Cloud
+                        </label>
+                        <label class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50">
+                            <input type="checkbox" value="DevOps" class="interest rounded"> DevOps
+                        </label>
+                        <label class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50">
+                            <input type="checkbox" value="GenAI & LLMs" class="interest rounded"> GenAI & LLMs
+                        </label>
+                        <label class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50">
+                            <input type="checkbox" value="Data Engineering" class="interest rounded"> Data Engineering
+                        </label>
+                        <label class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50">
+                            <input type="checkbox" value="SRE" class="interest rounded"> SRE
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-all">
+                    Get Career Advice
+                </button>
+            </form>
+        </div>
+
+        <div id="results" class="hidden bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">📋 Your Personalized Career Advice</h2>
+            <div id="adviceContent" class="prose max-w-none"></div>
+        </div>
+
+        <div id="loading" class="hidden text-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <p class="text-gray-500 mt-4">Analyzing your profile with AI...</p>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-gray-400 text-sm">
+        TES Seminar Demo — Technology Excellence Services
+    </footer>
+
+    <script>
+    document.getElementById('advisorForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const bg = document.getElementById('background').value;
+        if (!bg.trim()) return alert('Please describe your background.');
+
+        const interests = [...document.querySelectorAll('.interest:checked')].map(c => c.value);
+        const experience = document.getElementById('experience').value;
+
+        document.getElementById('results').classList.add('hidden');
+        document.getElementById('loading').classList.remove('hidden');
+        document.getElementById('submitBtn').disabled = true;
+
+        try {
+            const resp = await fetch('/api/career-advice', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({background: bg, experience_level: experience, interests})
+            });
+            const data = await resp.json();
+            if (data.error) throw new Error(data.error);
+
+            document.getElementById('adviceContent').innerHTML = marked.parse(data.advice);
+            document.getElementById('results').classList.remove('hidden');
+        } catch (err) {
+            alert('Error: ' + err.message);
+        } finally {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('submitBtn').disabled = false;
+        }
+    });
+    </script>
+</body>
+</html>

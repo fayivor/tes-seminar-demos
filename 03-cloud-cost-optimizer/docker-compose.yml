@@ -1,0 +1,9 @@
+services:
+  cost-optimizer:
+    build: .
+    ports:
+      - "8002:8002"
+    environment:
+      - MOCK_MODE=true
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    restart: unless-stopped
