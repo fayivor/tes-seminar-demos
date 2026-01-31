@@ -1,0 +1,14 @@
+# =============================================================================
+# Docker Compose — Even simpler way to run your container
+# Instead of typing a long docker command, just run:
+#   docker-compose up
+# =============================================================================
+
+version: "3.8"
+
+services:
+  myapp:
+    build: .
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

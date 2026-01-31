@@ -2,11 +2,25 @@
 
 **Technology Excellence Services** — Cloud, DevOps & GenAI Career Seminar
 
-> 6 hands-on demo projects showcasing real-world skills that companies are hiring for right now. Each project is a complete, runnable application with Docker support, comprehensive documentation, and self-reflection exercises.
+> Complete seminar toolkit: 3 beginner-friendly live demos for the seminar stage + 6 hands-on projects for learners who want to go deeper. All with comprehensive documentation, Docker support, and career connections.
 
 ---
 
-## Projects
+## Live Seminar Demos (Beginner-Friendly)
+
+These are the **3 demos performed live during the seminar**. No prior IT experience needed to follow along.
+
+| # | Demo | Category | What the Audience Sees |
+|---|------|----------|----------------------|
+| 01 | [Deploy to the Cloud in 60 Seconds](./live-demos/01-deploy-to-cloud/) | Cloud | One command → website is live on the internet |
+| 02 | [Automate Everything with CI/CD](./live-demos/02-cicd-automation/) | DevOps | Push code → website auto-updates (no manual work) |
+| 03 | [Dockerize Any App in 5 Minutes](./live-demos/03-dockerize-app/) | DevOps | Wrap app in container → runs anywhere in the world |
+
+Each demo includes: **Watch Me Do It** script, **What Just Happened?** explainer, **Try It Yourself** steps, and **Career Connection** (what job it leads to and what it pays).
+
+---
+
+## Deep-Dive Projects (Intermediate)
 
 ### GenAI & AI Engineering
 

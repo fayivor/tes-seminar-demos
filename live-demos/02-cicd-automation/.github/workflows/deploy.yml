@@ -1,0 +1,46 @@
+# =============================================================================
+# CI/CD Pipeline — Auto-Deploy to GitHub Pages
+#
+# What this does (in plain English):
+#   1. Someone pushes code to GitHub
+#   2. This pipeline automatically starts
+#   3. It takes the website files and publishes them
+#   4. The live website updates — no manual work needed
+#
+# This is called "Continuous Deployment" — one of the most
+# in-demand DevOps skills in the job market.
+# =============================================================================
+
+name: Deploy Website
+
+# WHEN does this run? Every time code is pushed to the "main" branch
+on:
+  push:
+    branches: [main]
+
+# WHAT does it do?
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+
+    # Give it permission to publish pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+      # Step 1: Get the code
+      - name: Download code from repository
+        uses: actions/checkout@v4
+
+      # Step 2: Prepare the website files
+      - name: Prepare website for deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./website
+
+      # Step 3: Publish to the internet
+      - name: Publish to GitHub Pages
+        uses: actions/deploy-pages@v4

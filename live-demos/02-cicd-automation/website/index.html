@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TES Seminar — Auto-Deployed Website</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stage {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .stage.active {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+
+        .arrow { color: #475569; font-size: 1.2rem; }
+
+        .badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .highlight { color: #22c55e; }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            max-width: 550px;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .version-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .version-box h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+
+        .version-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .version-item:last-child { border-bottom: none; }
+        .version-key { color: #94a3b8; }
+        .version-value { color: #e2e8f0; font-weight: 600; }
+
+        /*
+        ==========================================
+        CHANGE THIS COLOR TO DEMO CI/CD!
+        During the live demo, change "blue" to
+        "red", "purple", "orange", or "green"
+        then push to GitHub and watch it redeploy.
+        ==========================================
+        */
+        .demo-color-box {
+            width: 200px;
+            height: 60px;
+            border-radius: 0.75rem;
+            background: #3b82f6;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            font-size: 0.75rem;
+            color: #475569;
+        }
+
+        .footer a { color: #3b82f6; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <!-- CI/CD Pipeline Visualization -->
+    <div class="pipeline">
+        <div class="stage active">&#128221; Code</div>
+        <span class="arrow">→</span>
+        <div class="stage active">&#128228; Push</div>
+        <span class="arrow">→</span>
+        <div class="stage active">&#9989; Test</div>
+        <span class="arrow">→</span>
+        <div class="stage active">&#128230; Build</div>
+        <span class="arrow">→</span>
+        <div class="stage active">&#128640; Deploy</div>
+    </div>
+
+    <div class="badge">&#10003; Auto-Deployed via CI/CD Pipeline</div>
+
+    <h1>This Site Deploys <span class="highlight">Itself</span></h1>
+
+    <p class="subtitle">
+        Every time code is pushed to GitHub, this website automatically
+        tests, builds, and deploys — with zero manual work.
+    </p>
+
+    <div class="demo-color-box">BLUE</div>
+
+    <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 2rem;">
+        ↑ Change this color in the code, push to GitHub, and watch it update automatically
+    </p>
+
+    <div class="version-box">
+        <h3>Deployment Info</h3>
+        <div class="version-item">
+            <span class="version-key">Pipeline</span>
+            <span class="version-value">GitHub Actions</span>
+        </div>
+        <div class="version-item">
+            <span class="version-key">Trigger</span>
+            <span class="version-value">Push to main branch</span>
+        </div>
+        <div class="version-item">
+            <span class="version-key">Hosting</span>
+            <span class="version-value">GitHub Pages (Free)</span>
+        </div>
+        <div class="version-item">
+            <span class="version-key">Status</span>
+            <span class="version-value" style="color: #22c55e;">&#9679; Live</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        Built for the <a href="https://elevatehub.guru/seminar">TES Cloud, DevOps & GenAI Seminar</a>
+    </div>
+</body>
+</html>
