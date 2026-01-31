@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* ─── Header ─────────────────────────────────────────────── */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .header p {
+            color: rgba(255,255,255,0.85);
+            font-size: 1.1rem;
+        }
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .mode-ai { background: #10b981; color: white; }
+        .mode-demo { background: #f59e0b; color: #1a1a2e; }
+
+        /* ─── Layout ─────────────────────────────────────────────── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        /* ─── Form Panel ─────────────────────────────────────────── */
+        .form-panel {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid #2a2a4a;
+        }
+        .form-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .form-section {
+            margin-bottom: 24px;
+        }
+        .form-section h3 {
+            color: #a78bfa;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .form-row.single {
+            grid-template-columns: 1fr;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .generate-btn .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── Resume Preview ─────────────────────────────────────── */
+        .preview-panel {
+            position: relative;
+        }
+        .preview-placeholder {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 60px 30px;
+            border: 2px dashed #2a2a4a;
+            text-align: center;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .preview-placeholder .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .preview-placeholder h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .preview-placeholder p {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        /* The actual resume */
+        .resume {
+            background: white;
+            color: #1a1a2e;
+            border-radius: 8px;
+            padding: 40px;
+            min-height: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            display: none;
+            position: relative;
+        }
+        .resume.visible { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Resume styling */
+        .resume-header {
+            text-align: center;
+            border-bottom: 2px solid #1a1a2e;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .resume-header h1 {
+            font-size: 1.8rem;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .resume-contact {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.85rem;
+            color: #4a5568;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .resume-contact span { white-space: nowrap; }
+
+        .resume-section {
+            margin-bottom: 20px;
+        }
+        .resume-section h2 {
+            font-size: 1rem;
+            color: #1a1a2e;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #cbd5e0;
+            padding-bottom: 4px;
+            margin-bottom: 12px;
+        }
+        .resume-summary {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #2d3748;
+            font-style: italic;
+        }
+
+        .resume-job {
+            margin-bottom: 16px;
+        }
+        .resume-job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .resume-job-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #1a1a2e;
+        }
+        .resume-job-dates {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+        .resume-job-company {
+            font-style: italic;
+            color: #4a5568;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        .resume-bullets {
+            list-style: none;
+            padding: 0;
+        }
+        .resume-bullets li {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #2d3748;
+            padding-left: 16px;
+            position: relative;
+            margin-bottom: 4px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .resume-bullets li::before {
+            content: "\2022";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .resume-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .resume-skill {
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .resume-education-entry {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .resume-education-entry strong {
+            font-size: 0.95rem;
+        }
+        .resume-education-entry p {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .resume-footer {
+            text-align: center;
+            padding-top: 16px;
+            margin-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.7rem;
+            color: #a0aec0;
+            font-family: -apple-system, sans-serif;
+        }
+
+        /* Action buttons */
+        .resume-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn.print {
+            background: #10b981;
+            color: white;
+        }
+        .action-btn.print:hover { background: #059669; }
+        .action-btn.copy {
+            background: #3b82f6;
+            color: white;
+        }
+        .action-btn.copy:hover { background: #2563eb; }
+
+        /* ─── Prefill buttons ────────────────────────────────────── */
+        .prefill-section {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #0f0f1a;
+            border-radius: 10px;
+            border: 1px solid #2a2a4a;
+        }
+        .prefill-section p {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+        .prefill-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .prefill-btn {
+            padding: 6px 14px;
+            border: 1px solid #667eea;
+            border-radius: 20px;
+            background: transparent;
+            color: #667eea;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .prefill-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .header, .form-panel, .resume-actions, .resume-footer,
+            .preview-placeholder { display: none !important; }
+            .container {
+                display: block;
+                padding: 0;
+                max-width: 100%;
+            }
+            .resume {
+                box-shadow: none;
+                padding: 20px;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <h1>AI Resume Generator</h1>
+    <p>Fill in your details and get a professional, ATS-friendly resume in seconds</p>
+    {% if ai_mode %}
+    <span class="mode-badge mode-ai">Powered by AI</span>
+    {% else %}
+    <span class="mode-badge mode-demo">Demo Mode — Smart Templates</span>
+    {% endif %}
+</div>
+
+<!-- Main Layout -->
+<div class="container">
+
+    <!-- Left: Form -->
+    <div class="form-panel">
+        <h2>Your Information</h2>
+
+        <!-- Quick prefill buttons -->
+        <div class="prefill-section">
+            <p>Quick start — try a sample profile:</p>
+            <div class="prefill-buttons">
+                <button class="prefill-btn" onclick="prefill('engineer')">Software Engineer</button>
+                <button class="prefill-btn" onclick="prefill('analyst')">Data Analyst</button>
+                <button class="prefill-btn" onclick="prefill('devops')">DevOps Engineer</button>
+                <button class="prefill-btn" onclick="prefill('manager')">Project Manager</button>
+                <button class="prefill-btn" onclick="prefill('marketing')">Marketing Manager</button>
+            </div>
+        </div>
+
+        <form id="resumeForm" onsubmit="generateResume(event)">
+            <!-- Personal Info -->
+            <div class="form-section">
+                <h3>Personal Information</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Full Name *</label>
+                        <input type="text" id="name" placeholder="Jane Doe" required>
+                    </div>
+                    <div>
+                        <label>Email *</label>
+                        <input type="email" id="email" placeholder="jane@example.com" required>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top:12px">
+                    <div>
+                        <label>Phone</label>
+                        <input type="text" id="phone" placeholder="(555) 123-4567">
+                    </div>
+                    <div>
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="New York, NY">
+                    </div>
+                </div>
+                <div class="form-row single" style="margin-top:12px">
+                    <div>
+                        <label>LinkedIn URL</label>
+                        <input type="text" id="linkedin" placeholder="linkedin.com/in/janedoe">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Professional Info -->
+            <div class="form-section">
+                <h3>Professional Details</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Target Role *</label>
+                        <input type="text" id="role" placeholder="Software Engineer" required>
+                    </div>
+                    <div>
+                        <label>Years of Experience</label>
+                        <input type="number" id="years" placeholder="3" min="0" max="40" value="3">
+                    </div>
+                </div>
+                <div class="form-row single" style="margin-top:12px">
+                    <div>
+                        <label>Key Skills (comma-separated) *</label>
+                        <textarea id="skills" placeholder="Python, JavaScript, AWS, Docker, Team Leadership" required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experience -->
+            <div class="form-section">
+                <h3>Work Experience</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Current/Most Recent Company</label>
+                        <input type="text" id="company1" placeholder="Google">
+                    </div>
+                    <div>
+                        <label>Job Title</label>
+                        <input type="text" id="title1" placeholder="Senior Software Engineer">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top:12px">
+                    <div>
+                        <label>Previous Company</label>
+                        <input type="text" id="company2" placeholder="Amazon">
+                    </div>
+                    <div>
+                        <label>Job Title</label>
+                        <input type="text" id="title2" placeholder="Software Engineer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="form-section">
+                <h3>Education</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Degree Level</label>
+                        <select id="education_level">
+                            <option value="bachelor">Bachelor's Degree</option>
+                            <option value="master">Master's Degree</option>
+                            <option value="phd">PhD / Doctorate</option>
+                            <option value="associate">Associate Degree</option>
+                            <option value="bootcamp">Bootcamp / Certificate</option>
+                            <option value="self-taught">Self-Taught</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Field of Study</label>
+                        <input type="text" id="education_field" placeholder="Computer Science">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top:12px">
+                    <div>
+                        <label>School / University</label>
+                        <input type="text" id="education_school" placeholder="MIT">
+                    </div>
+                    <div>
+                        <label>Graduation Year</label>
+                        <input type="number" id="education_year" placeholder="2020" min="1970" max="2030" value="2020">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="generate-btn" id="generateBtn">
+                Generate My Resume
+            </button>
+        </form>
+    </div>
+
+    <!-- Right: Preview -->
+    <div class="preview-panel">
+        <!-- Placeholder -->
+        <div class="preview-placeholder" id="placeholder">
+            <div class="icon">📄</div>
+            <h3>Your Resume Will Appear Here</h3>
+            <p>Fill in your details on the left and click "Generate" to create a professional resume in seconds.</p>
+        </div>
+
+        <!-- Generated Resume -->
+        <div class="resume" id="resumePreview">
+            <div class="resume-header">
+                <h1 id="r-name"></h1>
+                <div class="resume-contact" id="r-contact"></div>
+            </div>
+
+            <div class="resume-section">
+                <h2>Professional Summary</h2>
+                <p class="resume-summary" id="r-summary"></p>
+            </div>
+
+            <div class="resume-section">
+                <h2>Professional Experience</h2>
+                <div id="r-experience"></div>
+            </div>
+
+            <div class="resume-section">
+                <h2>Education</h2>
+                <div id="r-education"></div>
+            </div>
+
+            <div class="resume-section">
+                <h2>Technical Skills</h2>
+                <div class="resume-skills" id="r-skills"></div>
+            </div>
+
+            <div class="resume-footer">
+                Generated by AI Resume Builder &mdash; <span id="r-timestamp"></span>
+            </div>
+        </div>
+
+        <!-- Action buttons (shown after generation) -->
+        <div class="resume-actions" id="resumeActions" style="display:none">
+            <button class="action-btn print" onclick="window.print()">Print / Save as PDF</button>
+            <button class="action-btn copy" onclick="copyResume()">Copy Text</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ─── Prefill Profiles ────────────────────────────────────────────────────
+    const profiles = {
+        engineer: {
+            name: "Alex Johnson",
+            email: "alex.johnson@email.com",
+            phone: "(415) 555-0123",
+            location: "San Francisco, CA",
+            linkedin: "linkedin.com/in/alexjohnson",
+            role: "Software Engineer",
+            years: 5,
+            skills: "Python, JavaScript, React, Node.js, AWS, Docker, PostgreSQL, Git",
+            company1: "Stripe",
+            title1: "Senior Software Engineer",
+            company2: "Airbnb",
+            title2: "Software Engineer",
+            education_level: "bachelor",
+            education_field: "Computer Science",
+            education_school: "UC Berkeley",
+            education_year: 2019
+        },
+        analyst: {
+            name: "Maria Garcia",
+            email: "maria.garcia@email.com",
+            phone: "(212) 555-0456",
+            location: "New York, NY",
+            linkedin: "linkedin.com/in/mariagarcia",
+            role: "Data Analyst",
+            years: 4,
+            skills: "Python, SQL, Tableau, Excel, Power BI, Statistics, Machine Learning, R",
+            company1: "JPMorgan Chase",
+            title1: "Senior Data Analyst",
+            company2: "Deloitte",
+            title2: "Data Analyst",
+            education_level: "master",
+            education_field: "Data Science",
+            education_school: "Columbia University",
+            education_year: 2020
+        },
+        devops: {
+            name: "James Chen",
+            email: "james.chen@email.com",
+            phone: "(206) 555-0789",
+            location: "Seattle, WA",
+            linkedin: "linkedin.com/in/jameschen",
+            role: "DevOps Engineer",
+            years: 6,
+            skills: "AWS, Kubernetes, Terraform, Docker, CI/CD, Python, Linux, Prometheus",
+            company1: "Amazon Web Services",
+            title1: "Senior DevOps Engineer",
+            company2: "Netflix",
+            title2: "DevOps Engineer",
+            education_level: "bachelor",
+            education_field: "Information Technology",
+            education_school: "University of Washington",
+            education_year: 2018
+        },
+        manager: {
+            name: "Sarah Williams",
+            email: "sarah.williams@email.com",
+            phone: "(312) 555-0234",
+            location: "Chicago, IL",
+            linkedin: "linkedin.com/in/sarahwilliams",
+            role: "Project Manager",
+            years: 7,
+            skills: "Agile, Scrum, Jira, Stakeholder Management, Risk Analysis, Budgeting, PMP",
+            company1: "Microsoft",
+            title1: "Senior Project Manager",
+            company2: "IBM",
+            title2: "Project Manager",
+            education_level: "master",
+            education_field: "Business Administration",
+            education_school: "Northwestern University",
+            education_year: 2017
+        },
+        marketing: {
+            name: "David Kim",
+            email: "david.kim@email.com",
+            phone: "(310) 555-0567",
+            location: "Los Angeles, CA",
+            linkedin: "linkedin.com/in/davidkim",
+            role: "Marketing Manager",
+            years: 5,
+            skills: "Digital Marketing, SEO, Google Analytics, Social Media, Content Strategy, HubSpot",
+            company1: "Spotify",
+            title1: "Senior Marketing Manager",
+            company2: "Nike",
+            title2: "Marketing Coordinator",
+            education_level: "bachelor",
+            education_field: "Marketing",
+            education_school: "UCLA",
+            education_year: 2019
+        }
+    };
+
+    function prefill(type) {
+        const p = profiles[type];
+        if (!p) return;
+        Object.keys(p).forEach(key => {
+            const el = document.getElementById(key);
+            if (el) el.value = p[key];
+        });
+    }
+
+    // ─── Generate Resume ─────────────────────────────────────────────────────
+    async function generateResume(e) {
+        e.preventDefault();
+        const btn = document.getElementById("generateBtn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Generating...';
+
+        const data = {};
+        const fields = [
+            "name", "email", "phone", "location", "linkedin",
+            "role", "years", "skills",
+            "company1", "title1", "company2", "title2",
+            "education_level", "education_field", "education_school", "education_year"
+        ];
+        fields.forEach(f => { data[f] = document.getElementById(f).value; });
+
+        try {
+            const res = await fetch("/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const resume = await res.json();
+            renderResume(resume);
+        } catch (err) {
+            alert("Error generating resume. Please try again.");
+            console.error(err);
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = "Generate My Resume";
+    }
+
+    // ─── Render Resume ───────────────────────────────────────────────────────
+    function renderResume(data) {
+        // Name
+        document.getElementById("r-name").textContent = data.name;
+
+        // Contact line
+        const contact = document.getElementById("r-contact");
+        let contactItems = [];
+        if (data.email) contactItems.push(`<span>${data.email}</span>`);
+        if (data.phone) contactItems.push(`<span>${data.phone}</span>`);
+        if (data.location) contactItems.push(`<span>${data.location}</span>`);
+        if (data.linkedin) contactItems.push(`<span>${data.linkedin}</span>`);
+        contact.innerHTML = contactItems.join('<span style="color:#cbd5e0">|</span>');
+
+        // Summary
+        document.getElementById("r-summary").textContent = data.summary;
+
+        // Experience
+        const expContainer = document.getElementById("r-experience");
+        expContainer.innerHTML = "";
+        data.experience.forEach(job => {
+            const jobDiv = document.createElement("div");
+            jobDiv.className = "resume-job";
+            jobDiv.innerHTML = `
+                <div class="resume-job-header">
+                    <span class="resume-job-title">${job.title}</span>
+                    <span class="resume-job-dates">${job.dates}</span>
+                </div>
+                <div class="resume-job-company">${job.company}</div>
+                <ul class="resume-bullets">
+                    ${job.bullets.map(b => `<li>${b}</li>`).join("")}
+                </ul>
+            `;
+            expContainer.appendChild(jobDiv);
+        });
+
+        // Education
+        const eduContainer = document.getElementById("r-education");
+        eduContainer.innerHTML = `
+            <div class="resume-education-entry">
+                <strong>${data.education.degree}</strong>
+                <p>${data.education.school} &mdash; ${data.education.year}</p>
+            </div>
+        `;
+
+        // Skills
+        const skillsContainer = document.getElementById("r-skills");
+        skillsContainer.innerHTML = data.skills
+            .map(s => `<span class="resume-skill">${s}</span>`)
+            .join("");
+
+        // Timestamp
+        document.getElementById("r-timestamp").textContent = data.generated_at;
+
+        // Show resume, hide placeholder
+        document.getElementById("placeholder").style.display = "none";
+        document.getElementById("resumePreview").classList.add("visible");
+        document.getElementById("resumeActions").style.display = "flex";
+
+        // Scroll to resume on mobile
+        if (window.innerWidth < 900) {
+            document.getElementById("resumePreview").scrollIntoView({ behavior: "smooth" });
+        }
+    }
+
+    // ─── Copy Resume Text ────────────────────────────────────────────────────
+    function copyResume() {
+        const resume = document.getElementById("resumePreview");
+        const text = resume.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector(".action-btn.copy");
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy Text"; }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>

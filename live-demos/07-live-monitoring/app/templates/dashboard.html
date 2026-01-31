@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Monitoring Dashboard — TES Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0e1a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #0f172a, #1a1a3e);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .header h1 { font-size: 1.1rem; }
+        .header h1 span { color: #22c55e; }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.75rem;
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        .card-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .card-unit { font-size: 0.9rem; color: #64748b; font-weight: 500; }
+
+        .card-value.green { color: #22c55e; }
+        .card-value.blue { color: #3b82f6; }
+        .card-value.yellow { color: #eab308; }
+        .card-value.red { color: #ef4444; }
+        .card-value.purple { color: #a855f7; }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .chart-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        .chart-card h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+        }
+
+        .services {
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .services-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        .services-card h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .service-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .service-row:last-child { border-bottom: none; }
+
+        .service-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .service-status {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .status-healthy { color: #22c55e; }
+        .status-degraded { color: #ef4444; }
+
+        .dot-healthy { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+        .dot-degraded { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: pulse 1s infinite; }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.7rem;
+            color: #334155;
+        }
+
+        .footer a { color: #3b82f6; text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .charts { grid-template-columns: 1fr; }
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 <span>Live</span> Monitoring Dashboard</h1>
+        <div>
+            <div class="live-badge"><div class="live-dot"></div> LIVE — updates every 2s</div>
+            <div style="font-size:0.65rem; color:#475569; margin-top:0.25rem;" id="uptime">Uptime: 0h 0m 0s</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-label">CPU Usage</div>
+            <div class="card-value blue" id="cpu">--<span class="card-unit">%</span></div>
+        </div>
+        <div class="card">
+            <div class="card-label">Memory</div>
+            <div class="card-value purple" id="memory">--<span class="card-unit">%</span></div>
+        </div>
+        <div class="card">
+            <div class="card-label">Requests/sec</div>
+            <div class="card-value green" id="requests">--</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Error Rate</div>
+            <div class="card-value red" id="errors">--<span class="card-unit">%</span></div>
+        </div>
+        <div class="card">
+            <div class="card-label">Avg Response</div>
+            <div class="card-value yellow" id="response_time">--<span class="card-unit">ms</span></div>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="chart-card">
+            <h3>CPU & Memory — Last 60 Readings</h3>
+            <canvas id="cpuChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Requests & Errors</h3>
+            <canvas id="reqChart"></canvas>
+        </div>
+    </div>
+
+    <div class="services">
+        <div class="services-card">
+            <h3>Service Health</h3>
+            <div id="serviceList"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Live Monitoring Dashboard — <a href="https://elevatehub.guru/seminar">TES Seminar Demo</a> — Auto-refreshes every 2 seconds
+    </div>
+
+    <script>
+        const MAX = 60;
+        const labels = [], cpuData = [], memData = [], reqData = [], errData = [];
+
+        const chartOpts = {
+            responsive: true,
+            animation: { duration: 200 },
+            scales: {
+                x: { display: false },
+                y: { grid: { color: '#1f293780' }, ticks: { color: '#64748b', font: { size: 10 } } }
+            },
+            plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } }
+        };
+
+        const cpuChart = new Chart(document.getElementById('cpuChart'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    { label: 'CPU %', data: cpuData, borderColor: '#3b82f6', backgroundColor: '#3b82f610', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 },
+                    { label: 'Memory %', data: memData, borderColor: '#a855f7', backgroundColor: '#a855f710', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 }
+                ]
+            },
+            options: chartOpts
+        });
+
+        const reqChart = new Chart(document.getElementById('reqChart'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    { label: 'Req/s', data: reqData, borderColor: '#22c55e', backgroundColor: '#22c55e10', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+                    { label: 'Errors %', data: errData, borderColor: '#ef4444', backgroundColor: '#ef444410', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                ...chartOpts,
+                scales: {
+                    ...chartOpts.scales,
+                    y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#64748b', font: { size: 10 } } }
+                }
+            }
+        });
+
+        async function fetchMetrics() {
+            try {
+                const res = await fetch('/api/metrics');
+                const d = await res.json();
+
+                document.getElementById('cpu').innerHTML = `${d.cpu}<span class="card-unit">%</span>`;
+                document.getElementById('memory').innerHTML = `${d.memory}<span class="card-unit">%</span>`;
+                document.getElementById('requests').textContent = d.requests.toLocaleString();
+                document.getElementById('errors').innerHTML = `${d.errors}<span class="card-unit">%</span>`;
+                document.getElementById('response_time').innerHTML = `${d.response_time}<span class="card-unit">ms</span>`;
+                document.getElementById('uptime').textContent = `Uptime: ${d.uptime}`;
+
+                // Update charts
+                const now = new Date().toLocaleTimeString();
+                labels.push(now); cpuData.push(d.cpu); memData.push(d.memory);
+                reqData.push(d.requests); errData.push(d.errors);
+
+                if (labels.length > MAX) {
+                    labels.shift(); cpuData.shift(); memData.shift();
+                    reqData.shift(); errData.shift();
+                }
+
+                cpuChart.update('none');
+                reqChart.update('none');
+
+                // Update services
+                const list = document.getElementById('serviceList');
+                list.innerHTML = d.services.map(s => `
+                    <div class="service-row">
+                        <span class="service-name">${s.emoji} ${s.name}</span>
+                        <span class="service-status">
+                            <span>${s.latency}</span>
+                            <span class="status-${s.status}">${s.status}</span>
+                            <span class="dot-${s.status}"></span>
+                        </span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Fetch error:', e);
+            }
+        }
+
+        fetchMetrics();
+        setInterval(fetchMetrics, 2000);
+    </script>
+</body>
+</html>

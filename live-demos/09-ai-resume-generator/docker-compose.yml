@@ -1,0 +1,9 @@
+version: "3.8"
+services:
+  resume-generator:
+    build: .
+    ports:
+      - "8090:8090"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    restart: unless-stopped

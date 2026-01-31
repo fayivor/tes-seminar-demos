@@ -2,19 +2,26 @@
 
 **Technology Excellence Services** — Cloud, DevOps & GenAI Career Seminar
 
-> Complete seminar toolkit: 3 beginner-friendly live demos for the seminar stage + 6 hands-on projects for learners who want to go deeper. All with comprehensive documentation, Docker support, and career connections.
+> Complete seminar toolkit: 10 beginner-friendly live demos for the seminar stage + 6 hands-on projects for learners who want to go deeper. All with comprehensive documentation, Docker support, and career connections.
 
 ---
 
 ## Live Seminar Demos (Beginner-Friendly)
 
-These are the **3 demos performed live during the seminar**. No prior IT experience needed to follow along.
+These are the **10 demos performed live during the seminar**. No prior IT experience needed to follow along.
 
 | # | Demo | Category | What the Audience Sees |
 |---|------|----------|----------------------|
 | 01 | [Deploy to the Cloud in 60 Seconds](./live-demos/01-deploy-to-cloud/) | Cloud | One command → website is live on the internet |
 | 02 | [Automate Everything with CI/CD](./live-demos/02-cicd-automation/) | DevOps | Push code → website auto-updates (no manual work) |
 | 03 | [Dockerize Any App in 5 Minutes](./live-demos/03-dockerize-app/) | DevOps | Wrap app in container → runs anywhere in the world |
+| 04 | [Build Your Own AI Chatbot](./live-demos/04-ai-chatbot/) | GenAI | Type a question, AI responds in real time |
+| 05 | [Professional Portfolio in 3 Minutes](./live-demos/05-portfolio-generator/) | Cloud | Answer 5 questions → get a beautiful portfolio site |
+| 06 | [Automate Boring Tasks with Python](./live-demos/06-python-automation/) | Automation | 5 tedious tasks done in under 5 seconds |
+| 07 | [Monitor a Live App Like Netflix](./live-demos/07-live-monitoring/) | DevOps | Real-time dashboard with live charts and health data |
+| 08 | [Git — Never Lose Your Work Again](./live-demos/08-git-time-travel/) | DevOps | Code gets "destroyed" then recovered with one command |
+| 09 | [AI Generates a Professional Resume](./live-demos/09-ai-resume-generator/) | GenAI | Enter basic details → get a polished ATS-friendly resume |
+| 10 | [Spin Up a Cloud Server in 30 Seconds](./live-demos/10-cloud-server/) | Cloud | Watch a virtual server appear in Amazon's data center |
 
 Each demo includes: **Watch Me Do It** script, **What Just Happened?** explainer, **Try It Yourself** steps, and **Career Connection** (what job it leads to and what it pays).
 

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot — TES Seminar Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a5f, #0f172a);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .bot-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .header h1 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+
+        .mode-badge {
+            font-size: 0.65rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            background: rgba(34,197,94,0.15);
+            color: #22c55e;
+            border: 1px solid rgba(34,197,94,0.3);
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: #3b82f6;
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .message.bot h1, .message.bot h2, .message.bot h3 {
+            font-size: 1rem;
+            margin: 0.75rem 0 0.5rem;
+        }
+
+        .message.bot ul, .message.bot ol {
+            margin: 0.5rem 0;
+            padding-left: 1.25rem;
+        }
+
+        .message.bot li { margin: 0.25rem 0; }
+
+        .message.bot strong { color: #60a5fa; }
+
+        .message.bot table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.75rem 0;
+            font-size: 0.8rem;
+        }
+
+        .message.bot th, .message.bot td {
+            padding: 0.4rem 0.6rem;
+            border: 1px solid #334155;
+            text-align: left;
+        }
+
+        .message.bot th { background: rgba(59,130,246,0.1); color: #60a5fa; }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            display: none;
+        }
+
+        .typing-indicator.visible { display: flex; gap: 0.3rem; align-items: center; }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* Welcome message */
+        .welcome {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+
+        .welcome h2 {
+            font-size: 1.25rem;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome p { font-size: 0.85rem; margin-bottom: 1rem; }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .suggestion {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion:hover {
+            background: #334155;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            background: #0f172a;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.75rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .input-row input {
+            flex: 1;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: white;
+            padding: 0.85rem 1.25rem;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-row input:focus { border-color: #3b82f6; }
+        .input-row input::placeholder { color: #475569; }
+
+        .send-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover { background: #2563eb; }
+        .send-btn:disabled { background: #334155; cursor: not-allowed; }
+
+        .footer-note {
+            text-align: center;
+            padding: 0.5rem;
+            font-size: 0.65rem;
+            color: #334155;
+        }
+
+        .footer-note a { color: #3b82f6; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="bot-avatar">&#129302;</div>
+            <div>
+                <h1>TES Career Advisor</h1>
+                <div class="subtitle">Ask me anything about Cloud, DevOps & AI careers</div>
+            </div>
+        </div>
+        <span class="mode-badge">{{ mode }}</span>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+        <div class="welcome" id="welcome">
+            <h2>&#128075; Welcome! Ask me anything.</h2>
+            <p>I'm an AI assistant that can help you with Cloud, DevOps & AI career questions.</p>
+            <div class="suggestions">
+                <button class="suggestion" onclick="askSuggestion(this)">How do I start a cloud career?</button>
+                <button class="suggestion" onclick="askSuggestion(this)">What are the salaries in DevOps?</button>
+                <button class="suggestion" onclick="askSuggestion(this)">Can I get into tech with no experience?</button>
+                <button class="suggestion" onclick="askSuggestion(this)">What should I learn first?</button>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typing">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-row">
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type your question here..."
+                onkeydown="if(event.key==='Enter') sendMessage()"
+                autofocus
+            />
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+    <div class="footer-note">
+        Built for the <a href="https://elevatehub.guru/seminar">TES Cloud, DevOps & GenAI Seminar</a> &middot; Your own AI chatbot
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chatArea');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typing = document.getElementById('typing');
+        const welcome = document.getElementById('welcome');
+
+        function addMessage(text, sender) {
+            // Hide welcome on first message
+            if (welcome) welcome.style.display = 'none';
+
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+
+            if (sender === 'bot') {
+                div.innerHTML = marked.parse(text);
+            } else {
+                div.textContent = text;
+            }
+
+            // Insert before typing indicator
+            chatArea.insertBefore(div, typing);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function askSuggestion(btn) {
+            userInput.value = btn.textContent;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            userInput.value = '';
+            sendBtn.disabled = true;
+
+            // Show typing indicator
+            typing.classList.add('visible');
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message }),
+                });
+                const data = await res.json();
+
+                // Small delay to feel natural
+                await new Promise(r => setTimeout(r, 500));
+
+                typing.classList.remove('visible');
+                addMessage(data.response, 'bot');
+            } catch (e) {
+                typing.classList.remove('visible');
+                addMessage('Sorry, something went wrong. Please try again.', 'bot');
+            }
+
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    </script>
+</body>
+</html>

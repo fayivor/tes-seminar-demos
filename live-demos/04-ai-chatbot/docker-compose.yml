@@ -1,0 +1,12 @@
+version: "3.8"
+
+services:
+  chatbot:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Leave empty for demo mode, or add your key for real AI:
+      # OPENAI_API_KEY=sk-your-key-here
+      - OPENAI_API_KEY=
+    restart: unless-stopped
